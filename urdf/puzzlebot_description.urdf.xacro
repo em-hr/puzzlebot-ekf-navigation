@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="puzzlebot">
+
+  <!-- Arguments -->
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="camera_frame" default=""/>
+
+  <!-- Materials -->
+  <material name="Cyan">
+    <color rgba="0 1.0 1.0 0.7"/>
+  </material>
+  <material name="Green">
+    <color rgba="0 1.0 0 0.7"/>
+  </material>
+  <material name="Red">
+    <color rgba="1 0 0 0.7"/>
+  </material>
+  <material name="Blue">
+    <color rgba="0 0 1 0.7"/>
+  </material>
+
+  <!-- Base Links -->
+  <link name="${prefix}base_footprint">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </link>
+
+  <link name="${prefix}base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:/home/ehr/ros2_ws/src/final_challenge/meshes/Puzzlebot_Jetson_Lidar_Edition_Base.stl"/>
+      </geometry>
+      <material name="Cyan"/>
+    </visual>
+  </link>
+
+  <!-- Wheels -->
+  <link name="${prefix}wheel_r">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57 0 0"/>
+      <geometry>
+        <mesh filename="file:/home/ehr/ros2_ws/src/final_challenge/meshes/Puzzlebot_Wheel.stl"/>
+      </geometry>
+      <material name="Green"/>
+    </visual>
+  </link>
+
+  <link name="${prefix}wheel_l">
+    <visual>
+      <origin xyz="0 0 0" rpy="-1.57 0 0"/>
+      <geometry>
+        <mesh filename="file:/home/ehr/ros2_ws/src/final_challenge/meshes/Puzzlebot_Wheel.stl"/>
+      </geometry>
+      <material name="Green"/>
+    </visual>
+  </link>
+
+  <link name="${prefix}caster">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="file:/home/ehr/ros2_ws/src/final_challenge/meshes/Puzzlebot_Caster_Wheel.stl"/>
+      </geometry>
+      <material name="Red"/>
+    </visual>
+  </link>
+
+  <!-- Camera -->
+  <xacro:include filename="$(find puzzlebot_description)/urdf/mcr2_sensors/laser_camera_bracket.xacro" />
+
+
+  <!-- Joints -->
+  <joint name="${prefix}base_link_joint" type="fixed">
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    <parent link="${prefix}base_footprint"/>
+    <child link="${prefix}base_link"/>
+  </joint>
+
+  <joint name="${prefix}wheel_r_joint" type="continuous">
+    <origin xyz="0.052 -0.095 -0.0025" rpy="0 0 0"/>
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}wheel_r"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="${prefix}wheel_l_joint" type="continuous">
+    <origin xyz="0.052 0.095 -0.0025" rpy="0 0 0"/>
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}wheel_l"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="${prefix}caster_joint" type="fixed">
+    <origin xyz="-0.095 0 -0.03" rpy="0 0 0"/>
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}caster"/>
+  </joint>
+
+  <xacro:laser_camera_sensor prefix="$(arg prefix)" camera_frame="$(arg camera_frame)" tof_frame="$(arg tof_frame)"/>
+
+</robot>
